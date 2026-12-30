@@ -10,9 +10,15 @@ int main(int argc, char *argv[])
         return (1);
     }
 
+    if (argc == 3 && strcmp(argv[1], argv[2]) == 0)
+    {
+        fprintf(stderr, "Input and output file must differ\n");
+        exit(1);
+    }
+
     FILE *fptr;
     char *line = NULL;
-    size_t len = 0;
+    size_t buffer_size = 0;
     size_t count = 0;
     int i = 0;
 
@@ -25,14 +31,21 @@ int main(int argc, char *argv[])
         exit(1);
     }
 
-    fptr = fopen(argv[1], "r");
-    if (fptr == NULL)
+    if (argc == 1)
     {
-        fprintf(stderr, "error: cannot open file '%s'\n", argv[1]);
-        return (1);
+        fptr = stdin;
+    }
+    else
+    {
+        fptr = fopen(argv[1], "r");
+        if (fptr == NULL)
+        {
+            fprintf(stderr, "error: cannot open file '%s'\n", argv[1]);
+            exit(1);
+        }
     }
 
-    while (getline(&line, &len, fptr) != -1)
+    while (getline(&line, &buffer_size, fptr) != -1)
     {
         if (count == capacity)
         {
@@ -58,12 +71,59 @@ int main(int argc, char *argv[])
         count++;
     }
 
-    for (i = count; i > 0; i--)
+    if (fptr != stdin)
     {
-        printf("%s", lines[i - 1]);
+        fclose(fptr);
     }
 
+    FILE *result_fptr;
+
+    if (argc == 3)
+    {
+        result_fptr = fopen(argv[2], "w");
+        if (result_fptr == NULL)
+        {
+            fprintf(stderr, "error: cannot open file '%s'\n", argv[2]);
+            return (1);
+        }
+
+        for (i = count; i > 0; i--)
+        {
+            fprintf(result_fptr, "%s", lines[i - 1]);
+
+            char *current_line = lines[i - 1];
+            size_t line_length = strlen(current_line);
+
+            if (current_line[line_length - 1] != '\n')
+            {
+                fprintf(result_fptr, "\n");
+            }
+        }
+
+        fclose(result_fptr);
+    }
+    else
+    {
+        for (i = count; i > 0; i--)
+        {
+            printf("%s", lines[i - 1]);
+
+            char *current_line = lines[i - 1];
+            size_t line_length = strlen(current_line);
+
+            if (current_line[line_length - 1] != '\n')
+            {
+                printf("\n");
+            }
+        }
+    }
+
+    for (i = 0; i < count; i++)
+    {
+        free(lines[i]);
+    }
+    free(lines);
+
     free(line);
-    fclose(fptr);
     return (0);
 }
