@@ -2,10 +2,17 @@
 
 Prints the lines of a .txt-file in reverse order. Solution to the first practice project in the course CT30A3370 Käyttöjärjestelmät ja systeemiohjelmointi, named Project 1: Warmup to C and Unix Programming. Written in C with only the standard library and `<sys/stat.h>`.
 
-## Requirements (tested with)
+## Requirements
 
 - C compiler gcc
 - Linux
+
+or
+
+- C compiler clang (run with the gcc command)
+- macOS
+
+tested with both, macOS in usage screenshots.
 
 ## Compiling
 
